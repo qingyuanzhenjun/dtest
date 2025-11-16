@@ -1,0 +1,13 @@
+# 忽略 DBeaver 的敏感数据文件
+**/.dbeaver/data-sources.json
+**/.dbeaver/data-sources.xml
+**/.dbeaver/.credentials
+
+# 忽略操作系统自动生成的文件
+.DS_Store
+Thumbs.db
+
+# 忽略IDE或编辑器临时文件
+*.swp
+*.swo
+*~
