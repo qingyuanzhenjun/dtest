@@ -1,11 +1,11 @@
 from django.shortcuts import render,HttpResponse
+from .models import Host
 # Create your views here.
 def index(request):
-    return render(request,"main.html")
+    hosts = Host.objects.all()
+    return render(request,"main.html",{"host_list":hosts})
 
-def hong(request):
-    return HttpResponse("this hong")   
 
-def asset (request,asset_id):
-    res ="this asset" + str(asset_id)
-    return HttpResponse(res)
+def add(request):
+    return render(request,"add.html")
+
