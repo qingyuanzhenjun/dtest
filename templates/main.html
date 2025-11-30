@@ -44,11 +44,18 @@
             <td>{{ host.mem }}</td>
             <td>{{ host.disk }}</td>
             <td>{{ host.desc }}</td>
-            <td><a class="btn btn-xs btn-primary" href="{% url 'edit' host.id %}">编辑</a></td>
+            <td>
+              <a class="btn btn-xs btn-primary" href="{% url 'edit' host.id %}">编辑</a>
+              <a class="btn btn-xs btn-danger delete-btn" href="#" data-id="{{ host.id }}" data-name="{{ host.hostname }}">删除</a>
+            </td>
           </tr>
           {% endfor %}
           </tbody>
          </table>
+         <!-- 隐藏删除表单（POST + CSRF），点击“删除”后通过 JS 设置 action 并提交 -->
+         <form id="delete-form" method="post" style="display:none;">
+           {% csrf_token %}
+         </form>
         </div>
         <!-- /.box-body -->
         <div class="box-footer">
@@ -61,4 +68,22 @@
     </section>
     <!-- /.content -->
   </div>
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var buttons = document.querySelectorAll('.delete-btn');
+    var form = document.getElementById('delete-form');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var id = btn.getAttribute('data-id');
+        var name = btn.getAttribute('data-name') || '';
+        var ok = window.confirm('确定要删除【' + name + '】吗？此操作不可撤销。');
+        if (ok) {
+          form.action = '/delete/' + id + '/';
+          form.submit();
+        }
+      });
+    });
+  });
+  </script>
   {% endblock %}

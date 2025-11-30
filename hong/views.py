@@ -29,3 +29,12 @@ def edit(request, pk):
     else:
         form = HostForm(instance=host)
     return render(request, 'edit.html', {'form': form, 'host': host})
+
+
+def delete(request, pk):
+    host = get_object_or_404(Host, pk=pk)
+    if request.method == "POST":
+        host.delete()
+        return redirect('index')
+    # 对于 GET 请求，直接返回首页，避免跳转到单独确认页面
+    return redirect('index')
