@@ -9,7 +9,7 @@
       </h1>
       <ol class="breadcrumb">
         <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
-        <li><a href="#">资产管理</a></li>< 
+        <li><a href="#">资产管理</a></li>
         <li class="active">资产录入</li>
       </ol>
     </section>
@@ -31,7 +31,11 @@
           </div>
         </div>
         <div class="box-body">
-          这是添加资产的功能
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary">提交</button>
+          </form>
         </div>
         <!-- /.box-body -->
         <div class="box-footer">
