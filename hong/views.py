@@ -1,7 +1,10 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from .models import Host
 from .forms import HostForm
+import json
+
 # Create your views here.
 def index(request):
     hosts = Host.objects.all()
@@ -56,9 +59,9 @@ def collect(request):
     }
     :reyurn:
     """
-    asset_info = json.loads(request.body)
-    print("客户端上传字典：", asset_info)
     if request.method == 'POST':
+        asset_info = json.loads(request.body)
+        print("客户端上传字典：", asset_info)
         hostname = asset_info.get('hostname')
         ip = asset_info.get('ip')
         cpu = asset_info.get('cpu')

@@ -1,89 +1,99 @@
 #! /usr/bin/env python
 # -*- coding: utf-8 -*-
 import socket
-import sys
 import os
-import shutil
 import platform
 import json
 import requests
 import psutil
 
-#hostname
+# 基本信息：主机名
 def get_hostname():
-    hostname = platform.node()
-    return hostname
+    return platform.node()
 
-#ip
+# 基本信息：IP（带简化回退）
 def get_ip():
-    """获取本机IP地址"""
     try:
-        # 获取本机IP地址
         hostname = socket.gethostname()
-        ipaddr = socket.gethostbyname(hostname)
-        return ipaddr
-    except Exception as e:
-        # 如果上述方法失败，尝试连接外部地址来获取本机IP
+        return socket.gethostbyname(hostname)
+    except Exception:
         try:
             s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             s.connect(("8.8.8.8", 80))
             ipaddr = s.getsockname()[0]
             s.close()
             return ipaddr
-        except:
+        except Exception:
             return "127.0.0.1"
 
-#cpu
-def get_cpu():
-    """获取CPU信息"""
+# CPU 详细信息（核心数 + 使用率）
+def get_cpu_info():
     try:
-        # 获取CPU物理核心数
-        cpu_count = psutil.cpu_count(logical=False)
-        # 获取CPU逻辑核心数
-        cpu_count_logical = psutil.cpu_count(logical=True)
-        # 获取CPU使用率
-        cpu_percent = psutil.cpu_percent(interval=1)
-        
-        cpu_info = {
-            'physical_cores': cpu_count,
-            'logical_cores': cpu_count_logical,
-            'usage_percent': cpu_percent
+        physical = psutil.cpu_count(logical=False) or 0
+        logical = psutil.cpu_count(logical=True) or 0
+        usage = psutil.cpu_percent(interval=0.5)
+        return {
+            'physical_cores': physical,
+            'logical_cores': logical,
+            'usage_percent': usage
         }
-        return cpu_info
-    except Exception as e:
-        return {'error': str(e)}
+    except Exception:
+        return {
+            'physical_cores': None,
+            'logical_cores': None,
+            'usage_percent': None
+        }
 
-#mem
-def get_mem():
-    """获取内存信息"""
+# 内存详细信息（容量 + 使用率）
+def get_mem_info():
     try:
-        # 获取内存信息
         memory = psutil.virtual_memory()
-        
-        mem_info = {
+        return {
             'total_gb': round(memory.total / (1024**3), 2),
             'available_gb': round(memory.available / (1024**3), 2),
             'used_gb': round(memory.used / (1024**3), 2),
             'usage_percent': memory.percent
         }
-        return mem_info
-    except Exception as e:
-        return {'error': str(e)}
+    except Exception:
+        return {
+            'total_gb': None,
+            'available_gb': None,
+            'used_gb': None,
+            'usage_percent': None
+        }
 
-#disk
-def get_disk():
+# 自动提取系统盘符（不硬编码）
+def get_system_drive():
+    # 优先使用环境变量
+    drive = os.environ.get('SystemDrive')
+    if drive:
+        return drive
+    system_root = os.environ.get('SystemRoot')
+    if system_root:
+        d = os.path.splitdrive(system_root)[0]
+        if d:
+            return d
+    # 尝试从分区枚举获取
     try:
-        drive = os.environ.get('SystemDrive')
-        if not drive:
-            system_root = os.environ.get('SystemRoot')
-            if system_root:
-                drive = os.path.splitdrive(system_root)[0]
-        if not drive:
-            drive = os.path.splitdrive(sys.executable)[0]
-        if not drive:
-            drive = os.path.splitdrive(os.getcwd())[0]
-        root = drive + '\\'
-        usage = shutil.disk_usage(root)
+        for p in psutil.disk_partitions(all=False):
+            d = os.path.splitdrive(p.mountpoint)[0]
+            if d:
+                return d
+    except Exception:
+        pass
+    # 回退到当前工作目录盘符
+    d = os.path.splitdrive(os.getcwd())[0]
+    if d:
+        return d
+    # 最后兜底（极少走到这一步）
+    return 'C:'
+
+# 系统盘详细信息（容量 + 使用率）
+def get_disk_info():
+    drive = get_system_drive()
+    root = drive + '\\'
+    try:
+        usage = psutil.disk_usage(root)
         return {
             'drive': drive,
             'total_gb': round(usage.total / (1024**3), 2),
@@ -91,22 +101,24 @@ def get_disk():
             'free_gb': round(usage.free / (1024**3), 2),
             'usage_percent': round((usage.used / usage.total) * 100, 2)
         }
-    except Exception as e:
-        return {'error': str(e)}
+    except Exception:
+        return {
+            'drive': drive
+        }
 
+# 返回详细信息（CPU/内存/系统盘）
 def all_data():
-    """收集所有系统信息"""
-    asset_info = dict()
-    asset_info['hostname'] = get_hostname()
-    asset_info['ip'] = get_ip()
-    asset_info['cpu'] = get_cpu()
-    asset_info['mem'] = get_mem()
-    asset_info['disk'] = get_disk()
-    asset_info['desc'] = f"Windows 11 Agent - {platform.system()} {platform.release()}"
+    asset_info = {
+        'hostname': get_hostname(),
+        'ip': get_ip(),
+        'cpu': get_cpu_info(),
+        'mem': get_mem_info(),
+        'disk': get_disk_info(),
+        'desc': f"Windows Agent - {platform.system()} {platform.release()}"
+    }
     return json.dumps(asset_info, ensure_ascii=False)
 
 def post_data(url, data):
-    """发送数据到服务器"""
     try:
         headers = {'Content-Type': 'application/json'}
         r = requests.post(url, data=data, headers=headers, timeout=30)
@@ -121,18 +133,10 @@ def post_data(url, data):
         return None
 
 if __name__ == "__main__":
-    print("Windows 11 系统监控Agent启动...")
-    print("正在收集系统信息...")
-    
-    # 收集数据
+    print("Windows 系统监控Agent启动...")
     data = all_data()
-    print("系统信息收集完成!")
     print(f"数据内容: {data}")
-    
-    # 发送数据
-    print("正在发送数据到服务器...")
     result = post_data("http://localhost:8000/collect/", data)
-    
     if result == 200:
         print("监控数据上报成功!")
     else:
