@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.views.decorators.csrf import csrf_exempt
 from .models import Host
 from .forms import HostForm
 # Create your views here.
@@ -38,3 +39,42 @@ def delete(request, pk):
         return redirect('index')
     # 对于 GET 请求，直接返回首页，避免跳转到单独确认页面
     return redirect('index')
+
+@csrf_exempt
+def collect(request):
+    """
+    资产采集接口
+    :param request:
+    字典格式为：
+    {
+        "hostname": "host1",
+        "ip": "192.168.1.1",
+        "cpu": "Intel(R) Xeon(R) CPU E5-2630 v4 @ 2.20GHz",
+        "mem": "32GB",
+        "disk": "1TB",
+        "desc": "测试主机"
+    }
+    :reyurn:
+    """
+    asset_info = json.loads(request.body)
+    print("客户端上传字典：", asset_info)
+    if request.method == 'POST':
+        hostname = asset_info.get('hostname')
+        ip = asset_info.get('ip')
+        cpu = asset_info.get('cpu')
+        mem = asset_info.get('mem')
+        disk = asset_info.get('disk')
+        desc = asset_info.get('desc')
+        try:
+            host = Host.objects.get(hostname=hostname)
+        except Host.DoesNotExist:
+            host = Host()
+        host.hostname = hostname
+        host.ip = ip
+        host.cpu = cpu
+        host.mem = mem
+        host.disk = disk
+        host.desc = desc
+        host.save()
+    return HttpResponse("success")
+
