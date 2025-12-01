@@ -1,0 +1,104 @@
+<header class="main-header">
+  <!-- Logo -->
+  <a href="{% url 'index' %}" class="logo">
+    <span class="logo-mini"><b>H</b></span>
+    <span class="logo-lg"><b>HONG</b>资产</span>
+  </a>
+
+  <!-- Header Navbar -->
+  <nav class="navbar navbar-static-top" role="navigation">
+    <!-- Sidebar toggle button-->
+    <a href="#" class="sidebar-toggle" data-toggle="push-menu" role="button">
+      <span class="sr-only">Toggle navigation</span>
+    </a>
+
+    <div class="navbar-custom-menu">
+      <ul class="nav navbar-nav">
+        <!-- Messages: 消息 -->
+        <li class="dropdown messages-menu">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+            <i class="fa fa-envelope-o"></i>
+            <span class="label label-success">1</span>
+          </a>
+          <ul class="dropdown-menu">
+            <li class="header">你有 1 条消息</li>
+            <li>
+              <ul class="menu">
+                <li>
+                  <a href="#">
+                    <div class="pull-left">
+                      <img src="/static/dist/img/user2-160x160.jpg" class="img-circle" alt="User Image">
+                    </div>
+                    <h4>系统消息 <small><i class="fa fa-clock-o"></i> 刚刚</small></h4>
+                    <p>欢迎登录 HONG 资产管理系统</p>
+                  </a>
+                </li>
+              </ul>
+            </li>
+            <li class="footer"><a href="#">查看所有消息</a></li>
+          </ul>
+        </li>
+
+        <!-- Notifications: 提示/通知 -->
+        <li class="dropdown notifications-menu">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+            <i class="fa fa-bell-o"></i>
+            <span class="label label-warning">1</span>
+          </a>
+          <ul class="dropdown-menu">
+            <li class="header">你有 1 条通知</li>
+            <li>
+              <ul class="menu">
+                <li><a href="#"><i class="fa fa-database text-aqua"></i> 新资产数据已上报</a></li>
+              </ul>
+            </li>
+            <li class="footer"><a href="#">查看</a></li>
+          </ul>
+        </li>
+
+        <!-- Settings: 设置（控制侧边栏） -->
+        <li>
+          <a href="#" data-toggle="control-sidebar"><i class="fa fa-gears"></i></a>
+        </li>
+        {% if user.is_authenticated %}
+        <!-- User Account: style can be found in dropdown.less -->
+        <li class="dropdown user user-menu">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+            <img src="/static/dist/img/user2-160x160.jpg" class="user-image" alt="User Image">
+            <span class="hidden-xs">{{ user.username }}</span>
+          </a>
+          <ul class="dropdown-menu">
+            <!-- User image -->
+            <li class="user-header">
+              <img src="/static/dist/img/user2-160x160.jpg" class="img-circle" alt="User Image">
+              <p>
+                {{ user.username }}
+                <small>已登录</small>
+              </p>
+            </li>
+            <!-- Menu Footer-->
+            <li class="user-footer">
+              <div class="pull-left">
+                <a href="{% url 'admin:index' %}" class="btn btn-default btn-flat">后台</a>
+              </div>
+              <div class="pull-right">
+                <form method="post" action="{% url 'logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-default btn-flat">登出</button>
+                </form>
+              </div>
+            </li>
+          </ul>
+        </li>
+        {% else %}
+        <li>
+          <a href="{% url 'login' %}"><i class="fa fa-sign-in"></i> 登录</a>
+        </li>
+        <li>
+          <a href="{% url 'register' %}"><i class="fa fa-user-plus"></i> 注册</a>
+        </li>
+        {% endif %}
+      </ul>
+    </div>
+  </nav>
+</header>

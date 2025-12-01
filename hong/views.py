@@ -4,14 +4,19 @@ from django.views.decorators.csrf import csrf_exempt
 from .models import Host
 from .forms import HostForm
 import json
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth import login as auth_login
 
 # Create your views here.
+@login_required
 def index(request):
     hosts = Host.objects.all()
     return render(request,"main.html",{"hosts_list":hosts})
 
 
 
+@login_required
 def add(request):
     if request.method == "POST":
         form = HostForm(request.POST)
@@ -23,6 +28,7 @@ def add(request):
     return render(request, 'add.html', {'form': form})
 
 
+@login_required
 def edit(request, pk):
     host = get_object_or_404(Host, pk=pk)
     if request.method == "POST":
@@ -35,6 +41,7 @@ def edit(request, pk):
     return render(request, 'edit.html', {'form': form, 'host': host})
 
 
+@login_required
 def delete(request, pk):
     host = get_object_or_404(Host, pk=pk)
     if request.method == "POST":
@@ -80,4 +87,17 @@ def collect(request):
         host.desc = desc
         host.save()
     return HttpResponse("success")
+
+
+def register(request):
+    """注册新用户并自动登录"""
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            auth_login(request, user)
+            return redirect('index')
+    else:
+        form = UserCreationForm()
+    return render(request, 'registration/register.html', {'form': form})
 

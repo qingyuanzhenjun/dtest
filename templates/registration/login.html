@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="content-wrapper">
+  <section class="content-header">
+    <h1>用户登录</h1>
+  </section>
+  <section class="content">
+    <div class="box box-primary">
+      <div class="box-header with-border"><h3 class="box-title">请输入账号密码</h3></div>
+      <div class="box-body">
+        <form method="post" action="">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          <div class="form-group">
+            <label for="id_username">用户名</label>
+            {{ form.username }}
+          </div>
+          <div class="form-group">
+            <label for="id_password">密码</label>
+            {{ form.password }}
+          </div>
+          <button type="submit" class="btn btn-primary">登录</button>
+          <a class="btn btn-link" href="{% url 'register' %}">没有账号？去注册</a>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,4 +1,4 @@
- <aside class="main-sidebar">
+<aside class="main-sidebar">
     <!-- sidebar: style can be found in sidebar.less -->
     <section class="sidebar">
       <!-- Sidebar user panel -->
@@ -25,6 +25,24 @@
       <!-- sidebar menu: : style can be found in sidebar.less -->
       <ul class="sidebar-menu" data-widget="tree">
         <li class="header">MAIN NAVIGATION</li>
+        {% if user.is_authenticated %}
+        <li>
+          <a href="{% url 'logout' %}">
+            <i class="fa fa-sign-out"></i> <span>退出（{{ user.username }}）</span>
+          </a>
+        </li>
+        {% else %}
+        <li>
+          <a href="{% url 'login' %}">
+            <i class="fa fa-sign-in"></i> <span>登录</span>
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'register' %}">
+            <i class="fa fa-user-plus"></i> <span>注册</span>
+          </a>
+        </li>
+        {% endif %}
         <li class="treeview">
           <a href="#">
             <i class="fa fa-dashboard"></i> <span>资产管理</span>
